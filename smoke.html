@@ -1,0 +1,164 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Smoke with Settings</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: sans-serif;
+      color: #fff;
+    }
+
+    .settings-toggle {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      z-index: 2000;
+      background: #222;
+      color: white;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    .settings {
+      position: fixed;
+      top: 60px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.85);
+      padding: 12px;
+      border-radius: 10px;
+      z-index: 1000;
+      display: none;
+      width: 200px;
+    }
+
+    .settings label {
+      display: block;
+      margin: 8px 0 3px;
+    }
+
+    .smoke {
+      position: absolute;
+      border-radius: 70%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      animation: flow var(--duration, 3s) linear forwards;
+    }
+
+    @keyframes flow {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: var(--opacity-start, 0.6);
+      }
+      100% {
+        transform: translateY(-150px) scale(1.5);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Settings Icon -->
+  <button class="settings-toggle" onclick="toggleSettings()">⚙️</button>
+
+  <!-- Settings Panel -->
+  <div class="settings" id="settingsPanel">
+    <label>Opacity:
+      <input type="range" id="opacityRange" min="0.1" max="1" step="0.1" value="0.6">
+    </label>
+    <label>Blur (px):
+      <input type="range" id="blurRange" min="1" max="10" step="1" value="4">
+    </label>
+    <label>Animation Duration:
+      <input type="number" id="durationInput" min="1" max="10" value="3">
+    </label>
+    <label>Colors:</label>
+    <input type="color" class="colorPicker" value="#6afff5">
+    <input type="color" class="colorPicker" value="#ff000a">
+    <input type="color" class="colorPicker" value="#70ff15">
+  </div>
+
+  <script>
+    let opacity = 0.6;
+    let blur = 4;
+    let animationDuration = 3;
+    let colorList = ['#6afff5', '#ff000a', '#70ff15'];
+
+    function toggleSettings() {
+      const panel = document.getElementById('settingsPanel');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function getColors() {
+      const pickers = document.querySelectorAll('.colorPicker');
+      return Array.from(pickers).map(picker => picker.value);
+    }
+
+    function createSmokeParticle(x, y) {
+      const smoke = document.createElement('div');
+      smoke.className = 'smoke';
+
+      const size = Math.random() * 25 + 19;
+      const colors = getColors();
+
+      smoke.style.width = `${size}px`;
+      smoke.style.height = `${size}px`;
+      smoke.style.left = `${x - size / 2}px`;
+      smoke.style.top = `${y - size / 2}px`;
+      smoke.style.background = colors[Math.floor(Math.random() * colors.length)];
+      smoke.style.filter = `blur(${blur}px)`;
+      smoke.style.setProperty('--opacity-start', opacity);
+      smoke.style.setProperty('--duration', `${animationDuration}s`);
+
+      document.body.appendChild(smoke);
+      setTimeout(() => smoke.remove(), animationDuration * 1000);
+    }
+
+    function handleMove(e) {
+      let x, y;
+      if (e.touches) {
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
+      } else {
+        x = e.clientX;
+        y = e.clientY;
+      }
+      for (let i = 0; i < 2; i++) {
+        createSmokeParticle(x + Math.random() * 10 - 8, y + Math.random() * 10 - 5);
+      }
+    }
+
+    // Input Listeners
+    document.getElementById('opacityRange').addEventListener('input', e => {
+      opacity = parseFloat(e.target.value);
+    });
+
+    document.getElementById('blurRange').addEventListener('input', e => {
+      blur = parseInt(e.target.value);
+    });
+
+    document.getElementById('durationInput').addEventListener('input', e => {
+      animationDuration = parseFloat(e.target.value);
+    });
+
+    document.querySelectorAll('.colorPicker').forEach(picker => {
+      picker.addEventListener('input', () => {
+        colorList = getColors();
+      });
+    });
+
+    document.addEventListener('mousemove', handleMove);
+    document.addEventListener('touchmove', handleMove);
+  </script>
+</body>
+</html>
